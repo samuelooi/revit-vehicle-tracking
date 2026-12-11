@@ -95,7 +95,9 @@ namespace VehicleTracking.Revit
             AddButton(p3, "VT_Clear", "Clear\nSwept Paths", asm, typeof(ClearSweptPathsCommand).FullName, "Clear",
                 "Delete swept paths, turning circles and their 3D volumes in the active view (or only the selected ones).", null);
             AddButton(p3, "VT_Library", "Vehicle\nLibrary", asm, typeof(VehicleLibraryCommand).FullName, "Library",
-                "Open the vehicle library (XML) to add or edit design vehicles.", null);
+                "Browse the design vehicles with a dimensioned plan and turning radii; create, duplicate and edit your own.",
+                "Built-in (Singapore, AASHTO, Hong Kong, Austroads) and office vehicles are read-only: duplicate one to make your own version. " +
+                "'Set from turning radius' works out the steering lock that gives a required wall-to-wall radius.");
             AddButton(p3, "VT_CheckUpdates", "Check for\nUpdates", asm, typeof(CheckForUpdatesCommand).FullName, "CheckUpdates",
                 $"Installed version {Updater.CurrentVersion}. Check GitHub ({Updater.Repo}) for a newer version and install it for your account.",
                 "Revit also checks automatically once a day when it starts. To turn that off, add <CheckForUpdates>false</CheckForUpdates> " +

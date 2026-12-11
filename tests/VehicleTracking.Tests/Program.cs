@@ -17,6 +17,8 @@ static class Program
         if (!ok) failures++;
     }
 
+    static bool TryRun(Action a) { try { a(); return true; } catch { return false; } }
+
     static List<Vec2> Turn(double approach, double radius, double angleDeg, double exit, bool left = true)
     {
         var pts = new List<Vec2>();
@@ -186,6 +188,70 @@ static class Program
             double a0 = r.EnvelopeArea, a1 = grown.Sum(x => PolylineUtils.SignedArea(x));
             double expected = a0 + 0.3 * PolylineUtils.Length(r.Envelope[0].Concat(new[] { r.Envelope[0][0] }).ToList()) + Math.PI * 0.09;
             Check(Math.Abs(a1 - expected) < 0.15, $"300 mm buffer area {a1:0.00} m² vs {expected:0.00} m²");
+        }
+
+        Console.WriteLine("Library store (Library window logic)");
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "vt-store-test-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            string user = Path.Combine(dir, "Vehicles.xml"), office = Path.Combine(dir, "Office.xml");
+            var st = new LibraryStore(user, null);
+            int builtIns = st.Entries.Count;
+            Check(builtIns == 38 && st.Entries.All(e => e.Source == VehicleSource.BuiltIn && !e.Editable), $"fresh library: {builtIns} built-ins, all read-only");
+
+            var sgRcv = st.Entries.First(e => e.Vehicle.Name == "SG Refuse collection vehicle");
+            var dup = st.Duplicate(sgRcv);
+            Check(dup.Editable && dup.Vehicle.Name == "SG Refuse collection vehicle (copy)" && dup.Vehicle.Library == "Custom", "duplicate: editable copy in Custom");
+            var dup2 = st.Duplicate(sgRcv);
+            Check(dup2.Vehicle.Name == "SG Refuse collection vehicle (3)", $"second duplicate gets a unique name ({dup2.Vehicle.Name})");
+            dup.Vehicle.Units[0].Wheelbase += 10;
+            Check(sgRcv.Vehicle.Units[0].Wheelbase != dup.Vehicle.Units[0].Wheelbase, "duplicate is a deep copy");
+
+            dup2.Vehicle.Name = dup.Vehicle.Name;
+            Check(st.Problems(dup2).Any(p => p.Contains("already called")), "duplicate names are reported");
+            Check(!TryRun(st.Save), "save refuses while a vehicle has problems");
+            st.Delete(dup2);
+
+            var art = st.AddNew(true);
+            Check(st.Problems(art).Count == 0 && art.Vehicle.IsArticulated, "new articulated template is valid");
+            var tcArt = TurningCircle.Compute(art.Vehicle);
+            Check(tcArt.OuterBodyRadius > 8 && tcArt.OuterBodyRadius < 16, $"articulated template turns ({tcArt.OuterBodyRadius:0.0} m wall to wall)");
+            st.Save();
+
+            var st2 = new LibraryStore(user, null);
+            Check(st2.Entries.Count == builtIns + 2 && st2.Entries.Count(e => e.Editable) == 2, "saved and reloaded: 38 built-ins + 2 own vehicles");
+            Check(st2.Entries.First(e => e.Vehicle.Name == "SG Refuse collection vehicle").Source == VehicleSource.BuiltIn, "built-in stays built-in after save");
+
+            // a built-in edited by hand in the XML (older versions) is treated as the user's own, and can be reverted
+            var ulib = VehicleLibrary.Load(user);
+            ulib.Vehicles.First(v => v.Name == "SG Car (LTA 4.8 m lot)").MaxSteeringAngleDeg = 30;
+            ulib.Save(user);
+            var st3 = new LibraryStore(user, null);
+            var car3 = st3.Entries.First(e => e.Vehicle.Name == "SG Car (LTA 4.8 m lot)");
+            Check(car3.Editable && st3.CanRevert(car3), "hand-edited built-in becomes editable and revertable");
+            st3.Revert(car3);
+            Check(car3.Source == VehicleSource.BuiltIn && car3.Vehicle.MaxSteeringAngleDeg != 30, "revert restores the shipped vehicle");
+
+            // office library: read-only, wins on name clash, never copied into the user's file
+            var off = LibraryStore.Clone(art.Vehicle); off.Name = "Office fire engine"; off.Library = "";
+            LibraryStore.Export(new[] { off }, office);
+            var st4 = new LibraryStore(user, office);
+            var o = st4.Entries.First(e => e.Vehicle.Name == "Office fire engine");
+            Check(o.Source == VehicleSource.Office && !o.Editable && o.Vehicle.Library == "Office", "office vehicle is read-only under 'Office'");
+            st4.Save();
+            Check(!VehicleLibrary.Load(user).Vehicles.Any(v => v.Name == "Office fire engine"), "office vehicles are not written to the user's file");
+
+            // import
+            var imported = new LibraryStore(user, null).Import(office);
+            Check(imported.Count == 1 && imported[0].Editable, "import adds vehicles as own vehicles");
+
+            // calibrate the steering lock to a target radius (NEA refuse vehicle: 9 m wall to wall)
+            double lockDeg = LibraryStore.SteeringForOuterRadius(sgRcv.Vehicle, 9.0);
+            var cal = LibraryStore.Clone(sgRcv.Vehicle); cal.MaxSteeringAngleDeg = lockDeg;
+            double rr = TurningCircle.Compute(cal).OuterBodyRadius;
+            Check(Math.Abs(rr - 9.0) < 0.05, $"steering for 9.0 m outer radius: {lockDeg:0.0}° gives {rr:0.00} m");
+            Check(double.IsNaN(LibraryStore.SteeringForOuterRadius(sgRcv.Vehicle, 2.0)), "impossible radius returns NaN");
+            Directory.Delete(dir, true);
         }
 
         Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} FAILURE(S)");

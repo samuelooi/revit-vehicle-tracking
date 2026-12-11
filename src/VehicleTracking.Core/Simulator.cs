@@ -337,6 +337,23 @@ namespace VehicleTracking.Core
             }
         }
 
+        /// <summary>The whole vehicle standing straight, front axle centre at the origin, facing +X (for previews).</summary>
+        public static VehicleState StraightPose(Vehicle v)
+        {
+            int n = v.Units.Count;
+            var front = new Vec2[n];
+            var rear = new Vec2[n];
+            var h = new Vec2(1, 0);
+            front[0] = new Vec2(0, 0);
+            rear[0] = front[0] - h * (v.Units[0].Wheelbase * Mm);
+            for (int k = 1; k < n; k++)
+            {
+                front[k] = rear[k - 1] - h * (v.Units[k - 1].HitchOffset * Mm);
+                rear[k] = front[k] - h * (v.Units[k].Wheelbase * Mm);
+            }
+            return MakeState(0, front, rear, false, 0);
+        }
+
         static VehicleState MakeState(double dist, Vec2[] front, Vec2[] rear, bool reversing, int segment)
         {
             int n = front.Length;

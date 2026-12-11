@@ -580,36 +580,14 @@ namespace VehicleTracking.Revit
         {
             try
             {
-                var lib = App.LoadLibrary(); // creates the default file on first use
-                var td = new TaskDialog(Common.Title)
-                {
-                    MainInstruction = $"{lib.Vehicles.Count} vehicles in the library",
-                    MainContent = string.Join("\n", lib.LibraryNames().Select(n => $"• {n}: {lib.Vehicles.Count(v => (string.IsNullOrEmpty(v.Library) ? "Custom" : v.Library) == n)} vehicles")) +
-                                  $"\n\nYour library file:\n{App.LibraryPath}\n\nOffice library: {App.SharedLibraryStatus}\n\nDimensions are in millimetres. Changes are picked up the next time you run a command.",
-                };
-                td.AddCommandLink(TaskDialogCommandLinkId.CommandLink1, "Open Vehicles.xml for editing");
-                td.AddCommandLink(TaskDialogCommandLinkId.CommandLink2, "Open the library folder");
-                td.AddCommandLink(TaskDialogCommandLinkId.CommandLink3, "Reset to the default vehicles",
-                    "Overwrites Vehicles.xml (a backup copy is kept).");
-                switch (td.Show())
-                {
-                    case TaskDialogResult.CommandLink1:
-                        VehicleLibrary.LoadOrCreate(App.LibraryPath).Save(App.LibraryPath); // your own file only (not the office library)
-                        Process.Start(new ProcessStartInfo(App.LibraryPath) { UseShellExecute = true });
-                        break;
-                    case TaskDialogResult.CommandLink2:
-                        Process.Start(new ProcessStartInfo(Path.GetDirectoryName(App.LibraryPath)) { UseShellExecute = true });
-                        break;
-                    case TaskDialogResult.CommandLink3:
-                        File.Copy(App.LibraryPath, App.LibraryPath + $".{DateTime.Now:yyyyMMddHHmmss}.bak", true);
-                        VehicleLibrary.CreateDefault().Save(App.LibraryPath);
-                        break;
-                }
+                var store = new LibraryStore(App.LibraryPath, App.SharedLibraryPath);
+                using (var f = new VehicleLibraryForm(store, SweptPathOptions.Last.VehicleName))
+                    f.ShowDialog();
                 return Result.Succeeded;
             }
             catch (Exception ex)
             {
-                message = ex.Message;
+                TaskDialog.Show(Common.Title, $"The vehicle library could not be opened:\n{ex.Message}\n\nFile: {App.LibraryPath}");
                 return Result.Failed;
             }
         }

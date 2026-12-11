@@ -195,3 +195,14 @@ so the add-in can download without a login.
 The version number comes from the tag (`-p:Version`). A tag with a suffix (`v1.7.0-beta`) becomes a GitHub pre-release,
 which the add-in ignores, so you can test a release on your own PC first.
 To build a package locally: `tools/package.sh 1.6.1` (writes `dist/`).
+
+## Vehicle Library window (1.6.0+)
+*Vehicle Tracking > Manage > Vehicle Library* (or *Library…* in the Swept Path dialog).
+- Left: all vehicles grouped by library, with search (Ctrl+F). Grey dot = built-in, blue = office, green = yours.
+- Right: dimensioned plan, key figures (length, width, height, steering lock, wall-to-wall / kerb-to-kerb / inner / centreline radii,
+  computed with the AASHTO 180° method) and the editor (General tab, Dimensions table: one column per unit).
+- New (rigid / articulated templates), Duplicate (Ctrl+D), Delete, or *Revert to built-in* for a built-in you changed by hand.
+  Save (Ctrl+S) writes `%APPDATA%\VehicleTracking\Vehicles.xml` (a `.bak` is kept). Office vehicles are never copied into it.
+- *Set from turning radius…* finds the steering lock for a required wall-to-wall radius by bisection.
+- *More*: import or export XML, open the folder, edit the XML directly.
+Logic lives in `VehicleTracking.Core/LibraryStore.cs` (tested headless); drawing in `VehiclePlanRenderer.cs`; the window in `VehicleLibraryForm.cs`.

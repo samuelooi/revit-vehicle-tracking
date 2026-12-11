@@ -208,18 +208,21 @@ namespace VehicleTracking.Revit
         {
             try
             {
-                Process.Start(new ProcessStartInfo(App.LibraryPath) { UseShellExecute = true });
-                if (MessageBox.Show(this, "Edit and save Vehicles.xml, then click OK to reload it.", Text,
-                        MessageBoxButtons.OKCancel, MessageBoxIcon.Information) == DialogResult.OK)
+                string current = SelectedVehicle?.Name;
+                using (var f = new VehicleLibraryForm(new LibraryStore(App.LibraryPath, App.SharedLibraryPath), current, pickMode: true))
                 {
-                    string current = SelectedVehicle?.Name;
-                    _library = App.LoadLibrary();
-                    FillVehicles(current);
+                    var r = f.ShowDialog(this);
+                    if (r == DialogResult.OK) current = f.SelectedVehicleName;
+                    if (r == DialogResult.OK || f.Saved)
+                    {
+                        _library = App.LoadLibrary();
+                        FillVehicles(current);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Could not load the vehicle library:\n" + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, "Could not open the vehicle library:\n" + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
