@@ -1,10 +1,17 @@
-# Push a tag like v1.6.0 -> builds, tests and publishes a GitHub Release with the team package.
-# The add-in's "Check for Updates" reads the latest release and installs VehicleTracking-<version>-team.zip.
+# Publishes a GitHub Release with the team package. The add-in's "Check for Updates" installs from the latest release.
+# Two ways to start it:
+#   - GitHub website: Actions > Release > Run workflow, type the version (e.g. 1.6.1)
+#   - git: push a tag like v1.6.1
 name: Release
 
 on:
   push:
     tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, e.g. 1.6.1 (add -beta for a test release the add-in ignores)'
+        required: true
 
 permissions:
   contents: write
@@ -18,20 +25,26 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Work out the version
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then v="${{ github.event.inputs.version }}"; else v="${GITHUB_REF_NAME}"; fi
+          v="${v#v}"
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then echo "::error::'$v' is not a version like 1.6.1"; exit 1; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "TAG=v$v" >> "$GITHUB_ENV"
+
       - name: Build, test and package
-        run: tools/package.sh "${GITHUB_REF_NAME#v}"
+        run: tools/package.sh "$VERSION"
 
       - name: Release notes from CHANGELOG.md
         run: |
-          ver="${GITHUB_REF_NAME#v}"
-          awk -v v="$ver" '$0 ~ "^## \\[?"v"\\]?( |$)" {on=1; next} /^## / {if (on) exit} on' CHANGELOG.md > notes.md || true
-          if [ ! -s notes.md ]; then echo "Vehicle Tracking $ver" > notes.md; fi
+          awk -v v="$VERSION" '$0 ~ "^## \\[?"v"\\]?( |$)" {on=1; next} /^## / {if (on) exit} on' CHANGELOG.md > notes.md || true
+          if [ ! -s notes.md ]; then echo "Vehicle Tracking $VERSION" > notes.md; fi
           cat notes.md
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ver="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Vehicle Tracking $ver" --notes-file notes.md \
-            $([[ "$ver" == *-* ]] && echo --prerelease)
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Vehicle Tracking $VERSION" --notes-file notes.md \
+            $([[ "$VERSION" == *-* ]] && echo --prerelease)

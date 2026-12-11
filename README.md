@@ -184,12 +184,11 @@ so the add-in can download without a login.
 
 **For the maintainer: publishing an update**
 1. Make the changes and add a `## <version>` section at the top of `CHANGELOG.md`. It becomes the "What's new" text in Revit.
-2. Commit, then tag and push:
-   ```
-   git tag v1.6.1
-   git push origin main --tags
-   ```
-3. The *Release* workflow builds both targets, runs the tests, packages `VehicleTracking-<version>-team.zip` (+ `.sha256`)
+2. Commit and push to `main`.
+3. Start the release, either way:
+   - **On the GitHub website:** *Actions* tab > *Release* > *Run workflow*, type the version (e.g. `1.6.1`), *Run*.
+   - **With git:** `git tag v1.6.1` then `git push origin v1.6.1`.
+4. The *Release* workflow builds both targets, runs the tests, packages `VehicleTracking-<version>-team.zip` (+ `.sha256`)
    and publishes the GitHub Release. Users get the prompt within a day, or straight away with *Check for Updates*.
 
 The version number comes from the tag (`-p:Version`). A tag with a suffix (`v1.7.0-beta`) becomes a GitHub pre-release,
