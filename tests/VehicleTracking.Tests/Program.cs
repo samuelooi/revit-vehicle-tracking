@@ -46,8 +46,8 @@ static class Program
         string libPath = Path.Combine(outDir, "Vehicles.xml");
         lib.Save(libPath);
         lib = VehicleLibrary.Load(libPath);
-        Check(lib.Vehicles.Count == 38, $"built-in library has 38 vehicles ({lib.Vehicles.Count})");
-        Check(lib.Vehicles.Count(v => v.Library == "Singapore (SG)") == 9 && lib.Vehicles.Count(v => v.Library == "AASHTO 2001 (US)") == 20, "9 Singapore + 20 AASHTO vehicles");
+        Check(lib.Vehicles.Count == 41, $"built-in library has 41 vehicles ({lib.Vehicles.Count})");
+        Check(lib.Vehicles.Count(v => v.Library == "Singapore (SG)") == 12 && lib.Vehicles.Count(v => v.Library == "AASHTO 2001 (US)") == 20, "12 Singapore + 20 AASHTO vehicles");
         Check(lib.LibraryNames().First() == "Singapore (SG)", "Singapore listed first");
 
         var car = lib.Vehicles.First(v => v.Name == "AASHTO 2001 P");
@@ -197,7 +197,7 @@ static class Program
             string user = Path.Combine(dir, "Vehicles.xml"), office = Path.Combine(dir, "Office.xml");
             var st = new LibraryStore(user, null);
             int builtIns = st.Entries.Count;
-            Check(builtIns == 38 && st.Entries.All(e => e.Source == VehicleSource.BuiltIn && !e.Editable), $"fresh library: {builtIns} built-ins, all read-only");
+            Check(builtIns == 41 && st.Entries.All(e => e.Source == VehicleSource.BuiltIn && !e.Editable), $"fresh library: {builtIns} built-ins, all read-only");
 
             var sgRcv = st.Entries.First(e => e.Vehicle.Name == "SG Refuse collection vehicle");
             var dup = st.Duplicate(sgRcv);
@@ -219,7 +219,7 @@ static class Program
             st.Save();
 
             var st2 = new LibraryStore(user, null);
-            Check(st2.Entries.Count == builtIns + 2 && st2.Entries.Count(e => e.Editable) == 2, "saved and reloaded: 38 built-ins + 2 own vehicles");
+            Check(st2.Entries.Count == builtIns + 2 && st2.Entries.Count(e => e.Editable) == 2, "saved and reloaded: 41 built-ins + 2 own vehicles");
             Check(st2.Entries.First(e => e.Vehicle.Name == "SG Refuse collection vehicle").Source == VehicleSource.BuiltIn, "built-in stays built-in after save");
 
             // a built-in edited by hand in the XML (older versions) is treated as the user's own, and can be reverted
@@ -252,6 +252,18 @@ static class Program
             Check(Math.Abs(rr - 9.0) < 0.05, $"steering for 9.0 m outer radius: {lockDeg:0.0}° gives {rr:0.00} m");
             Check(double.IsNaN(LibraryStore.SteeringForOuterRadius(sgRcv.Vehicle, 2.0)), "impossible radius returns NaN");
             Directory.Delete(dir, true);
+        }
+
+        Console.WriteLine("SCDF fire appliances vs Fire Code 2023 Diagram 4.2.2e U-turn radii");
+        {
+            var lib2 = VehicleLibrary.CreateDefault();
+            foreach (var (name, r1, r2, r3) in new[] { ("SG SCDF Pump Ladder", 4.0, 8.0, 8.5), ("SG SCDF CPL 34", 6.5, 10.5, 12.0), ("SG SCDF HLA 90", 7.5, 12.0, 14.8) })
+            {
+                var v = lib2.Vehicles.First(x => x.Name.StartsWith(name));
+                var tc = TurningCircle.Compute(v);
+                Check(tc.OuterFrontTyreRadius <= r2 + 0.01 && tc.InnerRearTyreRadius >= r1 - 0.01 && tc.OuterBodyRadius <= r3 + 0.01,
+                    $"{v.Name}: tyres {tc.InnerRearTyreRadius:0.00}-{tc.OuterFrontTyreRadius:0.00} m within R1 {r1}-R2 {r2}, body {tc.OuterBodyRadius:0.00} m within R3 {r3}");
+            }
         }
 
         Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} FAILURE(S)");

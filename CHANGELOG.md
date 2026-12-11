@@ -2,6 +2,14 @@
 
 Each `## <version>` section becomes the release notes shown in Revit's update dialog.
 
+## 1.6.1
+- **SCDF fire appliances** added to the Singapore library, one per Fire Code 2023 building-height band (cl. 4.2.2, Tables 4.2A/B):
+  - *SG SCDF Pump Ladder*: buildings up to 10 m habitable height (8.0 m, 24 t)
+  - *SG SCDF CPL 34 / AL 56*: over 10 m and up to 50 m (10.8 m, 30 t)
+  - *SG SCDF HLA 90 / CPL 60*: over 50 m (15.6 m, 50 t, after the Bronto S90 HLA)
+- Each one fits the Fire Code U-turn (Diagram 4.2.2e): tyres stay between R1 and R2 and the body stays within R3.
+  Dimensions are indicative because SCDF does not publish appliance dimensions.
+
 ## 1.6.0
 - **New Vehicle Library window.** Browse and search every vehicle, see a dimensioned plan, and see wall-to-wall,
   kerb-to-kerb and inner turning radii worked out live.

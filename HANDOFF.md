@@ -69,3 +69,11 @@
 - Tested on Linux: JSON parsing of a GitHub-format release, version comparison, draft/pre-release filtering, SHA-256 mismatch rejection,
   download + extraction from a local HTTP server, installer settings merge under pwsh. Not tested: the live GitHub call (sandbox blocks it)
   and the powershell step on Windows.
+
+## v1.6.1 (2026-12-11): SCDF fire appliances
+- Source: SCDF Fire Code 2023 cl. 4.2.2 (Tables 4.2A-4.2D) and Diagram 4.2.2e (U-turn radii R1/R2/R3 by habitable height:
+  <=10 m 4.0/8.0/8.5; 10-50 m 6.5/10.5/12.0; >50 m 7.5/12.0/14.8). R2-R1 = road width (L1), so R1 = inner kerb, R2 = outer kerb
+  (tyre limit), R3 = outer body clearance.
+- SCDF appliance dimensions are not published as text (Diagram 4.2.2j wheel/jack layouts are images we could not read).
+  HLA 90 length/axles from the Bronto S90 HLA data sheet; it fits all three radii with the lock set to R2, which supports the reading above.
+  Pump Ladder and CPL 34/AL 56 are design vehicles sized to fit their band. The test suite checks all three against the radii.
