@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Vehicle Tracking</Name>
+    <Assembly>VehicleTracking\VehicleTracking.Revit.dll</Assembly>
+    <FullClassName>VehicleTracking.Revit.App</FullClassName>
+    <AddInId>6E3B0B5A-3F7C-4C1D-9A3E-8D2B7F4A1C55</AddInId>
+    <VendorId>VTRK</VendorId>
+    <VendorDescription>Vehicle Tracking swept path analysis for Revit</VendorDescription>
+  </AddIn>
+</RevitAddIns>

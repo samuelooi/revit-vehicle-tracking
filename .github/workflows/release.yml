@@ -1,0 +1,37 @@
+# Push a tag like v1.6.0 -> builds, tests and publishes a GitHub Release with the team package.
+# The add-in's "Check for Updates" reads the latest release and installs VehicleTracking-<version>-team.zip.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build, test and package
+        run: tools/package.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          awk -v v="$ver" '$0 ~ "^## \\[?"v"\\]?( |$)" {on=1; next} /^## / {if (on) exit} on' CHANGELOG.md > notes.md || true
+          if [ ! -s notes.md ]; then echo "Vehicle Tracking $ver" > notes.md; fi
+          cat notes.md
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Vehicle Tracking $ver" --notes-file notes.md \
+            $([[ "$ver" == *-* ]] && echo --prerelease)

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Office vehicle library for Vehicle Tracking (shared by the whole team).
+  1. Copy this file to a network folder everyone can read, e.g. \\server\BIM\VehicleTracking\Vehicles.xml
+  2. Point the add-in at it: install.ps1 -SharedLibrary "<that path>"  (or set VEHICLETRACKING_LIBRARY)
+  3. Add vehicles below. All dimensions in millimetres. They appear under the "Office" library in Revit.
+     A vehicle with the same Name as a built-in one replaces it for everyone.
+  Field meanings: see README.md ("Vehicle library") in the source package.
+-->
+<VehicleLibrary Units="mm">
+  <!-- Example (remove the comment markers to use it):
+  <Vehicle Name="Office - SCDF Pump Ladder (from SCDF data)" Category="Emergency" Library="Office"
+           Description="Source: SCDF appliance data sheet, rev/date" MaxSteeringAngleDeg="40" LockToLockTimeSec="4">
+    <Unit Name="Appliance" Wheelbase="4600" FrontOverhang="1500" RearOverhang="2600" BodyWidth="2500" BodyHeight="3300"
+          TrackWidth="1900" FrontTyreWidth="300" RearTyreWidth="600" TyreDiameter="1000"
+          FrontOverhangClearance="300" RearOverhangClearance="350" UnderbodyClearance="280" />
+  </Vehicle>
+  -->
+</VehicleLibrary>
