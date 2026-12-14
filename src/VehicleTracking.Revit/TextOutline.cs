@@ -61,9 +61,9 @@ namespace VehicleTracking.Revit
             double minX = t.Figures.Min(f => f.Min(p => p.X)), maxX = t.Figures.Max(f => f.Max(p => p.X));
             double minY = t.Figures.Min(f => f.Min(p => p.Y)), maxY = t.Figures.Max(f => f.Max(p => p.Y));
             var c = new Vec2((minX + maxX) / 2, (minY + maxY) / 2);
-            // centre, and thin out the flattened curves (1% of the letter height is invisible at any scale)
+            // centre, and thin out the flattened curves (1.5% of the letter height: a few mm on a typical label, invisible)
             for (int i = 0; i < t.Figures.Count; i++)
-                t.Figures[i] = PolylineUtils.Simplify(t.Figures[i].Select(p => p - c).ToList(), 0.008, true);
+                t.Figures[i] = PolylineUtils.Simplify(t.Figures[i].Select(p => p - c).ToList(), 0.015, true);
             t.Figures.RemoveAll(f => f.Count < 3);
             t.Width = maxX - minX;
             t.Height = maxY - minY;

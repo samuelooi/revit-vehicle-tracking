@@ -6,7 +6,7 @@
     <Nullable>disable</Nullable>
     <RootNamespace>VehicleTracking.Core</RootNamespace>
     <AssemblyName>VehicleTracking.Core</AssemblyName>
-    <Version>1.6.1</Version>
+    <Version>1.6.2</Version>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,4 +1,4 @@
-# Vehicle Tracking for Revit 1.6.1: team install
+# Vehicle Tracking for Revit 1.6.2: team install
 
 Swept paths, turning circles, 3D swept volumes and clash checks inside Revit 2021-2027.
 Built-in vehicles: Singapore (12), AASHTO 2001 (20), Hong Kong HKTD 1994 (6), Austroads 2013 (3).
@@ -12,7 +12,7 @@ and each vehicle outline is labelled with the vehicle name and library.
 
 ## Install for the whole PC (IT, admin)
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File install.ps1 -AllUsers [-SharedLibrary "\\server\BIM\VehicleTracking\Vehicles.xml"]
-The exit code is 0 on success. Detection rule: C:\ProgramData\Autodesk\Revit\Addins\<year>\VehicleTracking-1.6.1\VehicleTracking.Revit.dll
+The exit code is 0 on success. Detection rule: C:\ProgramData\Autodesk\Revit\Addins\<year>\VehicleTracking-1.6.2\VehicleTracking.Revit.dll
 
 ## Office vehicle library (optional)
 Copy Office-Vehicles-template.xml to a share, add vehicles (mm), then run:

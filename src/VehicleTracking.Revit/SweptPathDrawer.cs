@@ -104,8 +104,10 @@ namespace VehicleTracking.Revit
             if (o.LabelVehicles)
             {
                 var labelStyle = GetLineStyle(StyleLabel, new Color(38, 70, 83), 1);
-                var states = OutlineStates(r, o);
-                foreach (var s in states) DrawVehicleLabel(r.Vehicle, s, labelStyle);
+                // labels only where they help reading: start, end and reversing points (each label is ~900 short lines)
+                var key = new SortedSet<int> { 0, r.States.Count - 1 };
+                foreach (int i in r.ReversingPoints) key.Add(i);
+                foreach (int i in key) DrawVehicleLabel(r.Vehicle, r.States[i], labelStyle);
             }
 
             // reversing points: a circle round the rear axle where the vehicle stops and changes direction
@@ -122,18 +124,6 @@ namespace VehicleTracking.Revit
 
             return Finish(linkName, $"{App.GroupPrefix} - {r.Vehicle.Name}",
                 $"{r.Vehicle.Name} | {r.Vehicle.Library} | swept path");
-        }
-
-        /// <summary>The vehicle poses that get an outline (same rule as the simulator).</summary>
-        static List<VehicleState> OutlineStates(SweptPathResult r, SweptPathOptions o)
-        {
-            double ds = r.PathLength / Math.Max(1, r.States.Count - 1);
-            var idx = new SortedSet<int> { 0, r.States.Count - 1 };
-            foreach (int i in r.ReversingPoints) idx.Add(i);
-            if (o.DrawOutlines && r.Settings.OutlineIntervalM > 0)
-                for (double d = r.Settings.OutlineIntervalM; d < r.PathLength - r.Settings.OutlineIntervalM * 0.25; d += r.Settings.OutlineIntervalM)
-                    idx.Add(Math.Min(r.States.Count - 1, (int)Math.Round(d / Math.Max(1e-6, ds))));
-            return idx.Select(i => r.States[i]).ToList();
         }
 
         TextOutline _labelCache;

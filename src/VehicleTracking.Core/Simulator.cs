@@ -605,6 +605,16 @@ namespace VehicleTracking.Core
             }
         }
 
+        /// <summary>
+        /// Default outline spacing: 1.5 x the vehicle's overall length, at least 10 m, rounded up to 0.5 m
+        /// (car 10 m, 12 m bus 18 m, 15.6 m aerial appliance 23.5 m), so outlines don't crowd each other.
+        /// </summary>
+        public static double AutoOutlineInterval(Vehicle v)
+        {
+            double len = v.OverallLengthMm * Mm;
+            return Math.Ceiling(Math.Max(10.0, 1.5 * len) * 2) / 2;
+        }
+
         static void BuildOutlines(SweptPathResult r)
         {
             double ds = r.PathLength / Math.Max(1, r.States.Count - 1);

@@ -266,6 +266,19 @@ static class Program
             }
         }
 
+        Console.WriteLine("Outline spacing");
+        {
+            var lib3 = VehicleLibrary.CreateDefault();
+            double Auto(string n) => Simulator.AutoOutlineInterval(lib3.Vehicles.First(x => x.Name.StartsWith(n)));
+            Check(Auto("SG Car") == 10 && Auto("SG 12 m single-deck") == 18 && Auto("SG SCDF HLA 90") == 23.5,
+                $"auto spacing: car {Auto("SG Car")} m, 12 m bus {Auto("SG 12 m single-deck")} m, HLA 90 {Auto("SG SCDF HLA 90")} m");
+            var sgCar = lib3.Vehicles.First(x => x.Name.StartsWith("SG Car"));
+            var straight = Enumerable.Range(0, 121).Select(i => new Vec2(i * 0.5, 0)).ToList();
+            int n5 = Simulator.Run(sgCar, straight, new SimulationSettings { OutlineIntervalM = 5 }).Outlines.Count;
+            int nAuto = Simulator.Run(sgCar, straight, new SimulationSettings { OutlineIntervalM = Simulator.AutoOutlineInterval(sgCar) }).Outlines.Count;
+            Check(nAuto < n5 && nAuto == 7, $"60 m car path: {n5} outlines at the old 5 m, {nAuto} with auto spacing");
+        }
+
         Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} FAILURE(S)");
         return failures == 0 ? 0 : 1;
     }

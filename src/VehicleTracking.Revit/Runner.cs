@@ -78,7 +78,7 @@ namespace VehicleTracking.Revit
                 var settings = new SimulationSettings
                 {
                     SpeedKmh = options.SpeedKmh,
-                    OutlineIntervalM = options.OutlineIntervalM,
+                    OutlineIntervalM = options.OutlineSpacingAuto ? Simulator.AutoOutlineInterval(vehicle) : options.OutlineIntervalM,
                     Direction = options.Direction,
                     StartReversing = options.StartReversing,
                     CheckSteeringRate = options.CheckSteeringRate,

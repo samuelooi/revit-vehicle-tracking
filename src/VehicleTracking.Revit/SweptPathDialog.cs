@@ -12,7 +12,9 @@ namespace VehicleTracking.Revit
     {
         public string VehicleName;
         public double SpeedKmh = 10;
-        public double OutlineIntervalM = 5;
+        public double OutlineIntervalM = 10;
+        /// <summary>true = outline spacing follows the vehicle (Simulator.AutoOutlineInterval); OutlineIntervalM is then ignored.</summary>
+        public bool OutlineSpacingAuto = true;
         public DriveDirection Direction = DriveDirection.Forward;
         public bool StartReversing = false;
         public double ClearanceMm = 0;
@@ -43,6 +45,7 @@ namespace VehicleTracking.Revit
         readonly Label _summary = new Label { AutoSize = false, Width = 420, Height = 48, ForeColor = Color.DimGray };
         readonly NumericUpDown _speed = new NumericUpDown { Minimum = 1, Maximum = 80, DecimalPlaces = 0, Width = 80 };
         readonly NumericUpDown _interval = new NumericUpDown { Minimum = 0, Maximum = 200, DecimalPlaces = 1, Increment = 0.5m, Width = 80 };
+        readonly CheckBox _intervalAuto = new CheckBox { Text = "Auto (1.5 × vehicle length, min. 10 m)", AutoSize = true, Padding = new Padding(8, 3, 0, 0) };
         readonly ComboBox _direction = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330 };
         readonly CheckBox _envelope = new CheckBox { Text = "Swept envelope (body outline)", AutoSize = true };
         readonly CheckBox _hatch = new CheckBox { Text = "Hatch the envelope (detail lines output only)", AutoSize = true };
@@ -55,7 +58,7 @@ namespace VehicleTracking.Revit
         readonly NumericUpDown _clearance = new NumericUpDown { Minimum = 0, Maximum = 3000, DecimalPlaces = 0, Increment = 50, Width = 80 };
         readonly CheckBox _vehHeight = new CheckBox { Text = "Use the vehicle's height + clearance instead", AutoSize = true };
         readonly ComboBox _output = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330 };
-        readonly CheckBox _labels = new CheckBox { Text = "Vehicle name on each outline", AutoSize = true };
+        readonly CheckBox _labels = new CheckBox { Text = "Vehicle name at start, end and reversing points", AutoSize = true };
         readonly CheckBox _follow = new CheckBox { Text = "Follow floors / ramps (select them after the path)", AutoSize = true };
 
         public SweptPathOptions Options { get; private set; }
@@ -87,7 +90,10 @@ namespace VehicleTracking.Revit
             AddRow(grid, "Vehicle:", vehicleRow);
             AddRow(grid, "", _summary);
             AddRow(grid, "Speed (km/h):", _speed);
-            AddRow(grid, "Outline spacing (m):", _interval);
+            var spacingRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+            spacingRow.Controls.Add(_interval);
+            spacingRow.Controls.Add(_intervalAuto);
+            AddRow(grid, "Outline spacing (m):", spacingRow);
             AddRow(grid, "Manoeuvre:", _direction);
             var clrRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
             clrRow.Controls.Add(_clearance);
@@ -136,6 +142,11 @@ namespace VehicleTracking.Revit
             FillVehicles(initial.VehicleName);
             _speed.Value = (decimal)Math.Max(1, Math.Min(80, initial.SpeedKmh));
             _interval.Value = (decimal)Math.Max(0, Math.Min(200, initial.OutlineIntervalM));
+            _intervalAuto.Checked = initial.OutlineSpacingAuto;
+            _intervalAuto.CheckedChanged += (s, e) => SyncInterval();
+            _vehicle.SelectedIndexChanged += (s, e) => SyncInterval();
+            _outlines.CheckedChanged += (s, e) => SyncInterval();
+            SyncInterval();
             _direction.SelectedIndex = initial.Direction == DriveDirection.Reverse ? 1
                 : initial.Direction == DriveDirection.Mixed ? (initial.StartReversing ? 3 : 2) : 0;
             _clearance.Value = (decimal)Math.Max(0, Math.Min(3000, initial.ClearanceMm));
@@ -204,6 +215,15 @@ namespace VehicleTracking.Revit
             if (artic && (_direction.SelectedIndex == 1 || _direction.SelectedIndex == 3)) _direction.SelectedIndex = 0;
         }
 
+        /// <summary>With Auto ticked the box shows the spacing that will be used for the chosen vehicle.</summary>
+        void SyncInterval()
+        {
+            _intervalAuto.Enabled = _outlines.Checked;
+            _interval.Enabled = _outlines.Checked && !_intervalAuto.Checked;
+            if (_intervalAuto.Checked && SelectedVehicle != null)
+                _interval.Value = (decimal)Math.Min(200, Simulator.AutoOutlineInterval(SelectedVehicle));
+        }
+
         void EditLibrary()
         {
             try
@@ -240,6 +260,7 @@ namespace VehicleTracking.Revit
                 VehicleName = SelectedVehicle.Name,
                 SpeedKmh = (double)_speed.Value,
                 OutlineIntervalM = (double)_interval.Value,
+                OutlineSpacingAuto = _intervalAuto.Checked,
                 Direction = _direction.SelectedIndex == 0 ? DriveDirection.Forward
                     : _direction.SelectedIndex == 1 ? DriveDirection.Reverse : DriveDirection.Mixed,
                 StartReversing = _direction.SelectedIndex == 3,

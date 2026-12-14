@@ -2,6 +2,13 @@
 
 Each `## <version>` section becomes the release notes shown in Revit's update dialog.
 
+## 1.6.2
+- **Vehicle outlines are spaced out.** New default *Auto* spacing is 1.5 × the vehicle's length, at least 10 m:
+  a car every 10 m, a 12 m bus every 18 m, the HLA 90 every 23.5 m. Untick *Auto* to set your own spacing.
+- **Vehicle names are drawn at the start, end and reversing points only**, not on every outline.
+- Label lettering is simplified (about 30% fewer lines per label).
+- A typical 70 m car path now has about 60% fewer lines.
+
 ## 1.6.1
 - **SCDF fire appliances** added to the Singapore library, one per Fire Code 2023 building-height band (cl. 4.2.2, Tables 4.2A/B):
   - *SG SCDF Pump Ladder*: buildings up to 10 m habitable height (8.0 m, 24 t)
